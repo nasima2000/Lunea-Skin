@@ -2,6 +2,7 @@ const dns = require("dns");
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 const express = require("express");
+const cors = require("cors");
 require("dotenv").config();
 
 const connectDB = require("./db");
@@ -10,6 +11,8 @@ const productRoutes = require("./routes/productRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 
 const app = express();
+
+app.use(cors());
 
 app.use(express.json());
 

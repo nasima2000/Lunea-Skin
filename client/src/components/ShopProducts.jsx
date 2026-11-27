@@ -1,59 +1,62 @@
 
-
-const products = [
-  {
-    id: 1,
-    name: "Hydrating Face Toner",
-    price: 24,
-    image: "/Images/product-1.png",
-  },
-  {
-    id: 2,
-    name: "Vitamin C Serum",
-    price: 32,
-    image: "/Images/product-2.png",
-  },
-  {
-    id: 3,
-    name: "SPF 50 Sunscreen",
-    price: 28,
-    image: "/Images/product-3.png",
-  },
-  {
-    id: 4,
-    name: "Night Repair Cream",
-    price: 36,
-    image: "/Images/product-4.png",
-  },
-  {
-    id: 5,
-    name: "Hyaluronic Acid Serum",
-    price: 30,
-    image: "/Images/product-5.png",
-  },
-  {
-    id: 6,
-    name: "Eye Cream",
-    price: 26,
-    image: "/Images/product-6.png",
-  },
-];
+import { useEffect, useState } from "react";
+import { getProducts } from "../services/api";
 
 function ShopProducts({ cartItems, setCartItems }) {
-    const addToCart = (product) => {
-  setCartItems([...cartItems, product]);
-};
+  const [products, setProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    getProducts({ signal: controller.signal })
+      .then((data) => {
+        setProducts(data);
+      })
+      .catch((error) => {
+        if (error.name === "AbortError") {
+          return;
+        }
+
+        console.error("Error fetching products:", error);
+        setError(error.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  const addToCart = (product) => {
+    setCartItems([...cartItems, product]);
+  };
+
   return (
     <section className="bg-[#F8F3E9] px-4 py-12 sm:px-6 sm:py-16">
- 
       <div className="mx-auto max-w-7xl">
 
         {/* Products Grid */}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
 
-          {products.map((product) => (
+          {isLoading ? (
+            <p className="col-span-full text-center text-sm text-[#77756D]" role="status">
+              Loading products...
+            </p>
+          ) : error ? (
+            <p className="col-span-full text-center text-sm text-[#77756D]" role="alert">
+              {error}
+            </p>
+          ) : products.length === 0 ? (
+            <p className="col-span-full text-center text-sm text-[#77756D]" role="status">
+              No products are available right now.
+            </p>
+          ) : products.map((product) => (
             <div
-              key={product.id}
+              key={product._id}
               className="overflow-hidden rounded-2xl border border-[#E8DDCC] bg-[#FBF7EF] p-3 transition-shadow duration-300 hover:shadow-md sm:p-4"
             >
 
@@ -81,12 +84,12 @@ function ShopProducts({ cartItems, setCartItems }) {
 
                 {/* Add to Cart Button */}
                 <button
-             type="button"
-           onClick={() => addToCart(product)}
-          className="mt-3 rounded-full bg-[#46502F] px-6 py-2.5 text-xs text-white transition-all duration-300 hover:bg-[#68734A] hover:shadow-md active:scale-95"
-               >
-              Add to Cart
-          </button>
+                  type="button"
+                  onClick={() => addToCart(product)}
+                  className="mt-3 rounded-full bg-[#46502F] px-6 py-2.5 text-xs text-white transition-all duration-300 hover:bg-[#68734A] hover:shadow-md active:scale-95"
+                >
+                  Add to Cart
+                </button>
 
               </div>
 
@@ -96,7 +99,6 @@ function ShopProducts({ cartItems, setCartItems }) {
         </div>
 
       </div>
-
     </section>
   );
 }
