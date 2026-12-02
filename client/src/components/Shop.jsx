@@ -2,14 +2,11 @@ import ShopHeader from "./ShopHeader";
 import ShopProducts from "./ShopProducts";
 import ShopBanner from "./ShopBanner";
 
-function Shop({ cartItems, setCartItems }) {
+function Shop() {
   return (
     <div>
       <ShopHeader />
-      <ShopProducts
-        cartItems={cartItems}
-        setCartItems={setCartItems}
-      />
+      <ShopProducts />
       <ShopBanner />
     </div>
   );

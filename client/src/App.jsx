@@ -13,11 +13,9 @@ import Shop from "./components/Shop";
 import Cart from "./components/Cart";
 import LoginPage from "./components/LoginPage";
 import SignUp  from "./components/SignUp";
-import { useState } from "react";
 import { Routes, Route } from "react-router-dom";
 
 function App() {
-  const [cartItems, setCartItems] = useState([]);
   return (
  
     <Routes>
@@ -64,10 +62,7 @@ function App() {
   element={
     <>
       <Navbar />
-      <Shop
-        cartItems={cartItems}
-        setCartItems={setCartItems}
-      />
+      <Shop />
       <Footer />
     </>
   }
@@ -78,10 +73,7 @@ function App() {
   element={
     <>
       <Navbar />
-      <Cart
-        cartItems={cartItems}
-        setCartItems={setCartItems}
-      />
+      <Cart />
       <Footer />
     </>
   }

@@ -36,7 +36,7 @@ export async function getProducts({ signal } = {}) {
   return products;
 }
 
-async function requestAuth(endpoint, options = {}) {
+async function requestWithCredentials(endpoint, options = {}) {
   let response;
 
   try {
@@ -47,7 +47,7 @@ async function requestAuth(endpoint, options = {}) {
   } catch (error) {
     const detail = error instanceof Error ? `: ${error.message}` : "";
     throw new Error(
-      `Unable to reach the authentication API. Check that the backend is running on port 5000${detail}`,
+      `Unable to reach the API server. Check that the backend is running on port 5000${detail}`,
       { cause: error }
     );
   }
@@ -57,28 +57,28 @@ async function requestAuth(endpoint, options = {}) {
     data = await response.json();
   } catch (error) {
     const detail = error instanceof Error ? `: ${error.message}` : "";
-    throw new Error(`Authentication API returned invalid JSON${detail}`, {
+    throw new Error(`API returned invalid JSON${detail}`, {
       cause: error,
     });
   }
 
   if (!response.ok) {
     const requestError = new Error(
-      data?.message || `Authentication request failed (${response.status})`
+      data?.message || `API request failed (${response.status})`
     );
     requestError.status = response.status;
     throw requestError;
   }
 
   if (!data || typeof data !== "object") {
-    throw new Error("Authentication API returned an invalid response");
+    throw new Error("API returned an invalid response");
   }
 
   return data;
 }
 
 async function postAuth(endpoint, credentials) {
-  return requestAuth(endpoint, {
+  return requestWithCredentials(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(credentials),
@@ -94,13 +94,33 @@ export function loginUser({ email, password }) {
 }
 
 export async function getCurrentUser() {
-  const data = await requestAuth("/api/auth/me");
+  const data = await requestWithCredentials("/api/auth/me");
   if (!data.user || typeof data.user !== "object") {
-    throw new Error("Authentication API returned an invalid user");
+    throw new Error("API returned an invalid user");
   }
   return data.user;
 }
 
 export async function logoutUser() {
-  await requestAuth("/api/auth/logout", { method: "POST" });
+  await requestWithCredentials("/api/auth/logout", { method: "POST" });
+}
+
+export async function getCart() {
+  const data = await requestWithCredentials("/api/cart");
+  if (!Array.isArray(data.items)) {
+    throw new Error("Cart API returned an invalid cart");
+  }
+  return data;
+}
+
+export async function saveCart(items) {
+  const data = await requestWithCredentials("/api/cart", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ items }),
+  });
+  if (!Array.isArray(data.items)) {
+    throw new Error("Cart API returned an invalid cart");
+  }
+  return data;
 }

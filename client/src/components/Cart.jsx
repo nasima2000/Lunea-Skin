@@ -1,40 +1,13 @@
 
 import { Link } from "react-router-dom";
+import { useCart } from "../context/cartContext";
 
-const Cart = ({ cartItems, setCartItems }) => {
-
-  // Calculate Subtotal
-  const subtotal = cartItems.reduce(
-    (total, product) => total + product.price * (product.quantity || 1),
+const Cart = () => {
+  const { items, isLoading, error, setItemQuantity, removeItem } = useCart();
+  const subtotal = items.reduce(
+    (total, item) => total + item.product.price * item.quantity,
     0
   );
-
-  // Remove Product
-  const removeProduct = (id) => {
-    setCartItems(cartItems.filter((product) => product.id !== id));
-  };
-
-  // Increase Quantity
-  const increaseQuantity = (id) => {
-    setCartItems(
-      cartItems.map((product) =>
-        product.id === id
-          ? { ...product, quantity: (product.quantity || 1) + 1 }
-          : product
-      )
-    );
-  };
-
-  // Decrease Quantity
-  const decreaseQuantity = (id) => {
-    setCartItems(
-      cartItems.map((product) =>
-        product.id === id
-          ? { ...product, quantity: Math.max((product.quantity || 1) - 1, 1) }
-          : product
-      )
-    );
-  };
 
   return (
     <section className="min-h-screen bg-[#F8F3E9] px-4 py-12 sm:px-6 sm:py-16">
@@ -45,7 +18,17 @@ const Cart = ({ cartItems, setCartItems }) => {
           Your Shopping Cart
         </h1>
 
-        {cartItems.length === 0 ? (
+        {error && (
+          <p className="mb-6 text-center text-sm text-red-700" role="alert">
+            {error}
+          </p>
+        )}
+
+        {isLoading ? (
+          <p className="py-16 text-center text-[#77756D]" role="status">
+            Loading your cart...
+          </p>
+        ) : items.length === 0 ? (
 
           <div className="py-16 text-center">
 
@@ -69,10 +52,10 @@ const Cart = ({ cartItems, setCartItems }) => {
             {/* Cart Products */}
             <div className="space-y-5 lg:col-span-2">
 
-              {cartItems.map((product) => (
+              {items.map(({ productId, product, quantity }) => (
 
                 <div
-                  key={product.id}
+                  key={productId}
                   className="flex flex-col gap-5 rounded-2xl border border-[#E8DDCC] bg-[#FBF7EF] p-4 sm:flex-row sm:items-center"
                 >
 
@@ -93,8 +76,20 @@ const Cart = ({ cartItems, setCartItems }) => {
                     </h2>
 
                     <p className="mt-2 text-sm text-[#77756D]">
-                      ${product.price}.00
+                      ${Number(product.price).toFixed(2)}
                     </p>
+
+                    {Math.floor(Number(product.stock)) < 1 && (
+                      <p className="mt-1 text-sm text-red-700">
+                        Currently unavailable
+                      </p>
+                    )}
+                    {Math.floor(Number(product.stock)) >= 1 &&
+                      quantity > Math.floor(Number(product.stock)) && (
+                      <p className="mt-1 text-sm text-red-700">
+                        Only {Math.floor(Number(product.stock))} currently available
+                      </p>
+                    )}
 
                   </div>
 
@@ -103,20 +98,24 @@ const Cart = ({ cartItems, setCartItems }) => {
 
                     <button
                       type="button"
-                      onClick={() => decreaseQuantity(product.id)}
+                      aria-label={`Decrease quantity of ${product.name}`}
+                      disabled={quantity <= 1}
+                      onClick={() => setItemQuantity(productId, quantity - 1)}
                       className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D8CEBD] text-[#46502F]"
                     >
                       -
                     </button>
 
                     <span className="text-sm text-[#46502F]">
-                      {product.quantity || 1}
+                      {quantity}
                     </span>
 
                     <button
                       type="button"
-                      onClick={() => increaseQuantity(product.id)}
-                      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D8CEBD] text-[#46502F]"
+                      aria-label={`Increase quantity of ${product.name}`}
+                      disabled={quantity >= Math.floor(Number(product.stock))}
+                      onClick={() => setItemQuantity(productId, quantity + 1)}
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D8CEBD] text-[#46502F] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       +
                     </button>
@@ -126,7 +125,7 @@ const Cart = ({ cartItems, setCartItems }) => {
                   {/* Remove */}
                   <button
                     type="button"
-                    onClick={() => removeProduct(product.id)}
+                    onClick={() => removeItem(productId)}
                     className="text-sm text-red-700 transition hover:text-red-900"
                   >
                     Remove

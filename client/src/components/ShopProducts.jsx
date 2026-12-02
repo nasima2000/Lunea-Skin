@@ -1,8 +1,10 @@
 
 import { useEffect, useState } from "react";
 import { getProducts } from "../services/api";
+import { useCart } from "../context/cartContext";
 
-function ShopProducts({ cartItems, setCartItems }) {
+function ShopProducts() {
+  const { addItem } = useCart();
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -30,10 +32,6 @@ function ShopProducts({ cartItems, setCartItems }) {
 
     return () => controller.abort();
   }, []);
-
-  const addToCart = (product) => {
-    setCartItems([...cartItems, product]);
-  };
 
   return (
     <section className="bg-[#F8F3E9] px-4 py-12 sm:px-6 sm:py-16">
@@ -85,8 +83,9 @@ function ShopProducts({ cartItems, setCartItems }) {
                 {/* Add to Cart Button */}
                 <button
                   type="button"
-                  onClick={() => addToCart(product)}
-                  className="mt-3 rounded-full bg-[#46502F] px-6 py-2.5 text-xs text-white transition-all duration-300 hover:bg-[#68734A] hover:shadow-md active:scale-95"
+                  disabled={Math.floor(Number(product.stock)) < 1}
+                  onClick={() => addItem(product)}
+                  className="mt-3 rounded-full bg-[#46502F] px-6 py-2.5 text-xs text-white transition-all duration-300 hover:bg-[#68734A] hover:shadow-md active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Add to Cart
                 </button>
