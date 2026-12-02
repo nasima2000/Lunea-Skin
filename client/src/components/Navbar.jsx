@@ -1,6 +1,7 @@
 
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/authContext";
 
 const navigationLinks = [
   { label: "Home", to: "/" },
@@ -56,8 +57,17 @@ function MenuIcon({ isOpen }) {
 }
 
 function Navbar() {
+  const { user, signOut, error: authError } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuButtonRef = useRef(null);
+
+  const handleLogout = async () => {
+    try {
+      await signOut();
+    } catch {
+      // The shared auth error is displayed below the header.
+    }
+  };
 
   const closeMenuOnEscape = (event) => {
     if (event.key === "Escape") {
@@ -115,6 +125,21 @@ function Navbar() {
             <BagIcon />
           </Link>
 
+          {user && (
+            <div className="flex items-center gap-2">
+              <span className="hidden text-xs text-[#465044] sm:inline">
+                {user.name}
+              </span>
+              <button
+                className="rounded-full px-2 py-2 text-xs text-[#465044] transition-colors duration-200 hover:bg-[#f0efe8] hover:text-[#879174] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69765c]"
+                onClick={handleLogout}
+                type="button"
+              >
+                Log out
+              </button>
+            </div>
+          )}
+
           <button
             aria-controls="mobile-navigation"
             aria-expanded={isMenuOpen}
@@ -128,6 +153,12 @@ function Navbar() {
           </button>
         </div>
       </div>
+
+      {authError && (
+        <p className="px-5 pb-2 text-right text-xs text-red-700" role="alert">
+          {authError}
+        </p>
+      )}
 
       <div
         className={`overflow-hidden border-t border-[#e9e5dc] bg-[#fbfaf6] transition-[max-height,opacity] duration-300 ease-in-out lg:hidden ${

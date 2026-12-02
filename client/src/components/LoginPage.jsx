@@ -2,8 +2,10 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { loginUser } from "../services/api";
+import { useAuth } from "../context/authContext";
 
 const LoginPage = () => {
+  const { signIn } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -21,6 +23,7 @@ const LoginPage = () => {
         email: formData.get("email"),
         password: formData.get("password"),
       });
+      signIn(result.user);
       setSuccess(result.message || "Login successful.");
     } catch (requestError) {
       setError(requestError.message);

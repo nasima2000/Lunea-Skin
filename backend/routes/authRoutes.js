@@ -3,7 +3,13 @@ const express = require("express");
 const router = express.Router();
 const User = require("../models/User");
 const bcrypt = require("bcrypt");
-const jwt =require("jsonwebtoken") 
+const jwt = require("jsonwebtoken");
+const authMiddleware = require("../middleware/authMiddleware");
+const {
+  AUTH_COOKIE_NAME,
+  AUTH_COOKIE_OPTIONS,
+  AUTH_COOKIE_MAX_AGE,
+} = require("../authCookie");
 
 // Register
 router.post("/register", async (req, res) => {
@@ -77,25 +83,58 @@ router.post("/register", async (req, res) => {
       });
     }
 
-    //token 
-     const token=jwt.sign(
-      {id:user._id, role : user.role },
+    const token = jwt.sign(
+      { id: user._id, role: user.role },
       process.env.JWT_SECRET,
-       { expiresIn :"7d"}
-     );
-     
+      { expiresIn: "7d" }
+    );
+
+    res.cookie(AUTH_COOKIE_NAME, token, {
+      ...AUTH_COOKIE_OPTIONS,
+      maxAge: AUTH_COOKIE_MAX_AGE,
+    });
+
     return res.status(200).json({
-      message: "Login successful",token,
+      message: "Login successful",
       user: {
         id: user._id,
         name: user.name,
-        email: user.email
-      }
+        email: user.email,
+        role: user.role,
+      },
     });
 
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
+});
+
+// Restore the current user from the authentication cookie.
+router.get("/me", authMiddleware, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select("name email role");
+
+    if (!user) {
+      res.clearCookie(AUTH_COOKIE_NAME, AUTH_COOKIE_OPTIONS);
+      return res.status(401).json({ message: "User no longer exists" });
+    }
+
+    return res.json({
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+});
+
+router.post("/logout", (req, res) => {
+  res.clearCookie(AUTH_COOKIE_NAME, AUTH_COOKIE_OPTIONS);
+  return res.json({ message: "Logged out successfully" });
 });
 
 module.exports = router;
