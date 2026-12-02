@@ -1,7 +1,42 @@
 
 import { Link } from "react-router-dom";
+import { useState } from "react";
+import { registerUser } from "../services/api";
 
 const SignUp = () => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError("");
+    setSuccess("");
+
+    const formData = new FormData(event.currentTarget);
+    const password = formData.get("password");
+
+    if (password !== formData.get("confirmPassword")) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const result = await registerUser({
+        name: formData.get("name"),
+        email: formData.get("email"),
+        password,
+      });
+      setSuccess(result.message || "Account created successfully.");
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <main className="min-h-screen bg-[#FBF7EF] px-4 py-16 sm:px-6">
 
@@ -23,7 +58,10 @@ const SignUp = () => {
         </div>
 
         {/* Sign Up Form */}
-        <form className="rounded-2xl border border-[#E8DDCC] bg-white p-6 shadow-sm sm:p-8">
+        <form
+          onSubmit={handleSubmit}
+          className="rounded-2xl border border-[#E8DDCC] bg-white p-6 shadow-sm sm:p-8"
+        >
 
           {/* Full Name */}
           <div className="mb-5">
@@ -37,7 +75,10 @@ const SignUp = () => {
             <input
               type="text"
               id="fullname"
+              name="name"
               placeholder="Enter your full name"
+              required
+              minLength={2}
               className="w-full rounded-lg border border-[#E8DDCC] bg-[#FBF7EF] px-4 py-3 text-sm outline-none transition focus:border-[#46502F]"
             />
           </div>
@@ -54,7 +95,9 @@ const SignUp = () => {
             <input
               type="email"
               id="email"
+              name="email"
               placeholder="Enter your email"
+              required
               className="w-full rounded-lg border border-[#E8DDCC] bg-[#FBF7EF] px-4 py-3 text-sm outline-none transition focus:border-[#46502F]"
             />
           </div>
@@ -71,7 +114,9 @@ const SignUp = () => {
             <input
               type="password"
               id="password"
+              name="password"
               placeholder="Create a password"
+              required
               className="w-full rounded-lg border border-[#E8DDCC] bg-[#FBF7EF] px-4 py-3 text-sm outline-none transition focus:border-[#46502F]"
             />
           </div>
@@ -88,17 +133,31 @@ const SignUp = () => {
             <input
               type="password"
               id="confirmPassword"
+              name="confirmPassword"
               placeholder="Confirm your password"
+              required
               className="w-full rounded-lg border border-[#E8DDCC] bg-[#FBF7EF] px-4 py-3 text-sm outline-none transition focus:border-[#46502F]"
             />
           </div>
 
+          {error && (
+            <p className="mb-4 text-sm text-red-700" role="alert">
+              {error}
+            </p>
+          )}
+          {success && (
+            <p className="mb-4 text-sm text-[#46502F]" role="status">
+              {success}
+            </p>
+          )}
+
           {/* Sign Up Button */}
           <button
             type="submit"
-            className="w-full rounded-full bg-[#46502F] py-3.5 text-sm tracking-wider text-white transition hover:bg-[#68734A] hover:shadow-md active:scale-95"
+            disabled={isLoading}
+            className="w-full rounded-full bg-[#46502F] py-3.5 text-sm tracking-wider text-white transition hover:bg-[#68734A] hover:shadow-md active:scale-95 disabled:cursor-wait disabled:opacity-70"
           >
-            CREATE ACCOUNT
+            {isLoading ? "CREATING ACCOUNT..." : "CREATE ACCOUNT"}
           </button>
 
           {/* Login Link */}

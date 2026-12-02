@@ -35,3 +35,49 @@ export async function getProducts({ signal } = {}) {
 
   return products;
 }
+
+async function postAuth(endpoint, credentials) {
+  let response;
+
+  try {
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(credentials),
+    });
+  } catch (error) {
+    const detail = error instanceof Error ? `: ${error.message}` : "";
+    throw new Error(
+      `Unable to reach the authentication API. Check that the backend is running on port 5000${detail}`,
+      { cause: error }
+    );
+  }
+
+  let data;
+  try {
+    data = await response.json();
+  } catch (error) {
+    const detail = error instanceof Error ? `: ${error.message}` : "";
+    throw new Error(`Authentication API returned invalid JSON${detail}`, {
+      cause: error,
+    });
+  }
+
+  if (!response.ok) {
+    throw new Error(data?.message || `Authentication request failed (${response.status})`);
+  }
+
+  if (!data || typeof data !== "object") {
+    throw new Error("Authentication API returned an invalid response");
+  }
+
+  return data;
+}
+
+export function registerUser({ name, email, password }) {
+  return postAuth("/api/auth/register", { name, email, password });
+}
+
+export function loginUser({ email, password }) {
+  return postAuth("/api/auth/login", { email, password });
+}
