@@ -69,7 +69,7 @@ function SectionHome() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-10">
 
        {products.map((product) => (
-    <div key={product.id}>
+    <div key={product.id} className="group rounded-2xl border border-[#E8DDCC] p-3 shadow-sm">
       <img
         src={product.image}
         alt={product.name}
@@ -81,12 +81,12 @@ function SectionHome() {
       <p className="pb-4 text-center font-semibold text-[#4F5B2C]">${product.price}
 
         <div className="flex justify-center gap-1 pb-4 text-[#C49A45]">
-  <span>★</span>
-  <span>★</span>
-  <span>★</span>
-  <span>★</span>
-  <span>★</span> 
-  <span>(4,8)</span> 
+     <span>★</span>
+     <span>★</span>
+     <span>★</span>
+     <span>★</span>
+    <span>★</span> 
+    <span>(4,8)</span> 
   
   
 
