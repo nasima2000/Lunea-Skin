@@ -13,6 +13,7 @@ import Shop from "./components/Shop";
 import Cart from "./components/Cart";
 import LoginPage from "./components/LoginPage";
 import SignUp  from "./components/SignUp";
+import Payment from "./components/Payment";
 import { Routes, Route } from "react-router-dom";
 
 function App() {
@@ -79,9 +80,6 @@ function App() {
   }
 />
 
-
-
-
         {/*  Button */}
 
      <Route
@@ -106,7 +104,19 @@ function App() {
        </>
        }
      />
-      
+   
+
+        {/*  payment*/}
+    <Route
+  path="/payment"
+  element={
+    <>
+      <Navbar />
+      <Payment />
+      <Footer />
+    </>
+  }
+/>
 
      
 

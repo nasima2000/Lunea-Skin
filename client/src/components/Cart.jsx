@@ -156,13 +156,13 @@ const Cart = () => {
                 </span>
               </div>
 
-              <button
-                type="button"
-                className="mt-8 w-full rounded-full bg-[#46502F] py-3 text-sm text-white transition hover:bg-[#68734A]"
-              >
-                Checkout
-              </button>
-
+           {/* link to payment*/}
+       <Link
+       to="/payment"
+        className="mt-8 block w-full rounded-full bg-[#46502F] py-3 text-center text-sm text-white transition hover:bg-[#68734A]"
+       >
+         Checkout
+         </Link>
               <Link
                 to="/shop"
                 className="mt-4 block text-center text-sm text-[#77756D] underline underline-offset-4"
