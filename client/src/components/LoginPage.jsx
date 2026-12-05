@@ -1,17 +1,20 @@
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { loginUser } from "../services/api";
 import { useAuth } from "../context/authContext";
 
 const LoginPage = () => {
   const { signIn } = useAuth();
+  const navigate = useNavigate();
+
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
     setError("");
     setSuccess("");
     setIsLoading(true);
@@ -23,8 +26,12 @@ const LoginPage = () => {
         email: formData.get("email"),
         password: formData.get("password"),
       });
+
       signIn(result.user);
+
       setSuccess(result.message || "Login successful.");
+
+      navigate("/shop");
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -34,7 +41,6 @@ const LoginPage = () => {
 
   return (
     <main className="min-h-screen bg-[#FBF7EF] px-4 py-16 sm:px-6">
-
       <div className="mx-auto max-w-md">
 
         {/* Header */}
@@ -106,11 +112,14 @@ const LoginPage = () => {
             </button>
           </div>
 
+          {/* Error */}
           {error && (
             <p className="mb-4 text-sm text-red-700" role="alert">
               {error}
             </p>
           )}
+
+          {/* Success */}
           {success && (
             <p className="mb-4 text-sm text-[#46502F]" role="status">
               {success}
@@ -130,7 +139,7 @@ const LoginPage = () => {
           <p className="mt-8 text-center text-sm text-[#77756D]">
             Don't have an account?{" "}
             <Link
-              to="/register"
+              to="/signup"
               className="font-medium text-[#46502F] underline underline-offset-4"
             >
               Create Account

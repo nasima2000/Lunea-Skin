@@ -130,13 +130,7 @@ function Navbar() {
               <span className="hidden text-xs text-[#465044] sm:inline">
                 {user.name}
               </span>
-              <button
-                className="rounded-full px-2 py-2 text-xs text-[#465044] transition-colors duration-200 hover:bg-[#f0efe8] hover:text-[#879174] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69765c]"
-                onClick={handleLogout}
-                type="button"
-              >
-                Log out
-              </button>
+             
             </div>
           )}
 

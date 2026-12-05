@@ -10,7 +10,7 @@ export async function getProducts({ signal } = {}) {
 
     const detail = error instanceof Error ? `: ${error.message}` : "";
     throw new Error(
-      `Unable to reach the products API. Check that the backend is running on port 5000${detail}`,
+      `Una   le to reach the products API. Check that the backend is running on port 5000${detail}`,
       { cause: error }
     );
   }
