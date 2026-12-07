@@ -12,8 +12,8 @@ import Contact from "./components/Contact";
 import Shop from "./components/Shop";
 import Cart from "./components/Cart";
 import LoginPage from "./components/LoginPage";
-import SignUp  from "./components/SignUp ";
-
+import SignUp  from "./components/SignUp";
+import Payment from "./components/Payment";
 import { Routes, Route } from "react-router-dom";
 
 function App() {
@@ -56,30 +56,31 @@ function App() {
       </>
     }
    />
+
+
     <Route
-      path="/shop"
-       element={
-      <>
+  path="/shop"
+  element={
+    <>
       <Navbar />
       <Shop />
       <Footer />
-      </>
-       }
-   />
-
-   
+    </>
+  }
+    />
      
-    <Route
-     path="/cart"
-      element={
+  <Route
+  path="/cart"
+  element={
     <>
       <Navbar />
       <Cart />
       <Footer />
     </>
-   }
-     />
+  }
+/>
 
+        {/*  Button */}
 
      <Route
       path="/loginPage"
@@ -103,7 +104,19 @@ function App() {
        </>
        }
      />
-      
+   
+
+        {/*  payment*/}
+    <Route
+  path="/payment"
+  element={
+    <>
+      <Navbar />
+      <Payment />
+      <Footer />
+    </>
+  }
+/>
 
      
 

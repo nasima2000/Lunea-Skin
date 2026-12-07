@@ -1,5 +1,7 @@
+
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/authContext";
 
 const navigationLinks = [
   { label: "Home", to: "/" },
@@ -7,20 +9,6 @@ const navigationLinks = [
   { label: "About", to: "/about" },
   { label: "Contact", to: "/contact" },
 ];
-
-function SearchIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="h-5 w-5"
-      fill="none"
-      viewBox="0 0 24 24"
-    >
-      <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.5" />
-      <path d="m16 16 4.2 4.2" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
-  );
-}
 
 function BagIcon() {
   return (
@@ -69,8 +57,17 @@ function MenuIcon({ isOpen }) {
 }
 
 function Navbar() {
+  const { user, signOut, error: authError } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuButtonRef = useRef(null);
+
+  const handleLogout = async () => {
+    try {
+      await signOut();
+    } catch {
+      // The shared auth error is displayed below the header.
+    }
+  };
 
   const closeMenuOnEscape = (event) => {
     if (event.key === "Escape") {
@@ -103,7 +100,13 @@ function Navbar() {
         >
           {navigationLinks.map(({ label, to }) => (
             <Link
-              className="py-2 text-sm tracking-[0.12em] text-[#465044] transition-colors duration-200 hover:text-[#879174] focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#69765c]"
+              className="relative inline-block py-2 text-sm tracking-[0.12em] text-[#465044] transition-colors duration-200
+              hover:text-[#879174] focus-visible:rounded-sm focus-visible:outline-2
+              focus-visible:outline-offset-4 focus-visible:outline-[#69765c]
+              after:absolute after:bottom-0 after:left-0
+              after:h-[1px] after:w-full after:bg-black
+              after:content-[''] after:opacity-0
+              hover:after:opacity-100"
               key={label}
               to={to}
             >
@@ -113,22 +116,23 @@ function Navbar() {
         </nav>
 
         <div className="flex items-center justify-self-end gap-4 sm:gap-5">
-          <div className="hidden items-center gap-5 md:flex">
-            <Link
-              aria-label="Search products"
-              className="rounded-full p-2 text-[#465044] transition-colors duration-200 hover:bg-[#f0efe8] hover:text-[#879174] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69765c]"
-              to="/search"
-            >
-              <SearchIcon />
-            </Link>
-            <Link
-              aria-label="Shopping bag"
-              className="rounded-full p-2 text-[#465044] transition-colors duration-200 hover:bg-[#f0efe8] hover:text-[#879174] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69765c]"
-              to="/cart"
-            >
-              <BagIcon />
-            </Link>
-          </div>
+          <Link
+            aria-label="Shopping bag"
+            className="rounded-full p-2 text-[#465044] transition-colors duration-200 hover:bg-[#f0efe8] hover:text-[#879174] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69765c]"
+            onClick={closeMenu}
+            to="/cart"
+          >
+            <BagIcon />
+          </Link>
+
+          {user && (
+            <div className="flex items-center gap-2">
+              <span className="hidden text-xs text-[#465044] sm:inline">
+                {user.name}
+              </span>
+             
+            </div>
+          )}
 
           <button
             aria-controls="mobile-navigation"
@@ -143,6 +147,12 @@ function Navbar() {
           </button>
         </div>
       </div>
+
+      {authError && (
+        <p className="px-5 pb-2 text-right text-xs text-red-700" role="alert">
+          {authError}
+        </p>
+      )}
 
       <div
         className={`overflow-hidden border-t border-[#e9e5dc] bg-[#fbfaf6] transition-[max-height,opacity] duration-300 ease-in-out lg:hidden ${

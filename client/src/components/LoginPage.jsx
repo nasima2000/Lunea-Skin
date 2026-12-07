@@ -1,10 +1,46 @@
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { loginUser } from "../services/api";
+import { useAuth } from "../context/authContext";
 
 const LoginPage = () => {
+  const { signIn } = useAuth();
+  const navigate = useNavigate();
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    setError("");
+    setSuccess("");
+    setIsLoading(true);
+
+    const formData = new FormData(event.currentTarget);
+
+    try {
+      const result = await loginUser({
+        email: formData.get("email"),
+        password: formData.get("password"),
+      });
+
+      signIn(result.user);
+
+      setSuccess(result.message || "Login successful.");
+
+      navigate("/shop");
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <main className="min-h-screen bg-[#FBF7EF] px-4 py-16 sm:px-6">
-
       <div className="mx-auto max-w-md">
 
         {/* Header */}
@@ -23,7 +59,10 @@ const LoginPage = () => {
         </div>
 
         {/* Login Form */}
-        <form className="rounded-2xl border border-[#E8DDCC] bg-white p-6 shadow-sm sm:p-8">
+        <form
+          onSubmit={handleSubmit}
+          className="rounded-2xl border border-[#E8DDCC] bg-white p-6 shadow-sm sm:p-8"
+        >
 
           {/* Email */}
           <div className="mb-6">
@@ -37,7 +76,9 @@ const LoginPage = () => {
             <input
               type="email"
               id="email"
+              name="email"
               placeholder="Enter your email"
+              required
               className="w-full rounded-lg border border-[#E8DDCC] bg-[#FBF7EF] px-4 py-3 text-sm outline-none transition focus:border-[#46502F]"
             />
           </div>
@@ -54,7 +95,9 @@ const LoginPage = () => {
             <input
               type="password"
               id="password"
+              name="password"
               placeholder="Enter your password"
+              required
               className="w-full rounded-lg border border-[#E8DDCC] bg-[#FBF7EF] px-4 py-3 text-sm outline-none transition focus:border-[#46502F]"
             />
           </div>
@@ -69,19 +112,34 @@ const LoginPage = () => {
             </button>
           </div>
 
+          {/* Error */}
+          {error && (
+            <p className="mb-4 text-sm text-red-700" role="alert">
+              {error}
+            </p>
+          )}
+
+          {/* Success */}
+          {success && (
+            <p className="mb-4 text-sm text-[#46502F]" role="status">
+              {success}
+            </p>
+          )}
+
           {/* Login Button */}
           <button
             type="submit"
-            className="w-full rounded-full bg-[#46502F] py-3.5 text-sm tracking-wider text-white transition hover:bg-[#68734A] active:scale-95"
+            disabled={isLoading}
+            className="w-full rounded-full bg-[#46502F] py-3.5 text-sm tracking-wider text-white transition hover:bg-[#68734A] active:scale-95 disabled:cursor-wait disabled:opacity-70"
           >
-            LOG IN
+            {isLoading ? "LOGGING IN..." : "LOG IN"}
           </button>
 
           {/* Create Account */}
           <p className="mt-8 text-center text-sm text-[#77756D]">
             Don't have an account?{" "}
             <Link
-              to="/register"
+              to="/signup"
               className="font-medium text-[#46502F] underline underline-offset-4"
             >
               Create Account
